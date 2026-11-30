@@ -146,10 +146,14 @@ export function examineTools() {
     if (state.toolsExamined) return;
 
     state.toolsExamined = true;
+    state.hasHammer = true;
+    state.hasNails = true;
+    addItem("martelo");
     showDialogue([
-        "Há um martelo e alguns pregos entre as ferramentas."
+        "Há um martelo e alguns pregos entre as ferramentas. Adicionei o martelo ao inventário."
     ], refreshSceneUI, "MEE SYSTEM");
 }
+
 
 export function collectTools() {
     if (!state.toolsExamined || (state.hasHammer && state.hasNails)) return;
