@@ -18,17 +18,76 @@
     box-shadow: 0 0 0 6px rgb(0 0 0 / 70%);
 }
 
-.controller-status {
+#controller-help {
     position: absolute;
-    top: 60px;
-    right: 16px;
-    z-index: 50;
-    max-width: min(560px, calc(100% - 32px));
-    padding: 9px 12px;
-    background: var(--color-hud-bg);
-    border: 1px solid var(--color-border);
+    inset: 0;
+    z-index: 55;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--color-backdrop);
+    color: var(--color-panel-text);
+    pointer-events: auto;
+}
+
+#controller-help .controller-help-card {
+    width: min(620px, 92vw);
+    max-height: min(720px, 88vh);
+    overflow: auto;
+    padding: 30px;
+}
+
+.controller-help-kicker {
+    margin-bottom: 8px;
     color: var(--color-accent);
     font-size: 10px;
+    letter-spacing: 0.12em;
+}
+
+#controller-help-title {
+    margin-bottom: 20px;
+    color: var(--color-text-bright);
+    font-size: 18px;
+}
+
+#controller-help .overlay-close {
+    top: 8px;
+    right: 10px;
+}
+
+.controller-help-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.controller-help-grid section {
+    padding: 14px;
+    background: var(--color-slot-bg);
+    border: 1px solid var(--color-panel-frame);
+}
+
+.controller-help-grid h3 {
+    margin-bottom: 10px;
+    color: var(--color-accent);
+    font-size: 10px;
+}
+
+.controller-help-grid p {
+    margin-top: 7px;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.controller-help-grid strong {
+    color: var(--color-text-bright);
+}
+
+#controller-status {
+    margin-top: 16px;
+    color: var(--color-highlight);
+    font-size: 9px;
     line-height: 1.6;
 }
 
@@ -68,8 +127,10 @@
 }
 
 .scene-text-action {
-    position: relative;
-    flex: 0 0 auto;
+    position: fixed;
+    right: clamp(12px, 3vw, 40px);
+    bottom: var(--scene-action-bottom, 16px);
+    z-index: 20;
     width: auto;
     height: auto;
     min-height: 40px;
@@ -167,6 +228,10 @@
 }
 
 #controller-help-toggle {
+    position: fixed;
+    top: 64px;
+    right: 18px;
+    z-index: 56;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -270,9 +335,20 @@
     }
 
     #controller-help-toggle {
+        top: 56px;
+        right: 10px;
         min-width: 34px;
         min-height: 32px;
         padding: 6px;
+    }
+
+    #controller-help .controller-help-card {
+        padding: 26px 16px 18px;
+    }
+
+    .controller-help-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
     }
 
     #scene-actions {
@@ -300,13 +376,6 @@
         left: 10px;
         padding: 6px 9px;
         font-size: 10px;
-    }
-
-    .controller-status {
-        top: 56px;
-        right: 10px;
-        max-width: calc(100% - 20px);
-        font-size: 9px;
     }
 
 }

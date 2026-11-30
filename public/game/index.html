@@ -69,9 +69,6 @@
         <button id="inventory-toggle" type="button" aria-expanded="false">Inventário</button>
         <button id="objectives-toggle" type="button" aria-expanded="false">Objetivos</button>
         <button id="pause-button" type="button" aria-expanded="false">Pausar</button>
-        <button id="controller-help-toggle" type="button" aria-label="Mostrar controles" aria-controls="controller-status" aria-expanded="false" title="Controles">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.2l-.7 2.2a2 2 0 0 1-3.1 1l-2.4-1.8h-6.2l-2.4 1.8a2 2 0 0 1-3.1-1l-.7-2.2A4 4 0 0 1 6.5 9Z"/><path d="M8 12v4m-2-2h4m6-1h.01M18 15h.01"/></svg>
-        </button>
         <div id="battery-meter" role="status" aria-label="Bateria do MEE">
             <span>BATERIA</span>
             <div class="battery-track"><div id="battery-level"></div></div>
@@ -216,7 +213,33 @@
         <button id="restart-button" type="button">RESTART</button>
     </section>
 
-    <p id="controller-status" class="controller-status hidden" role="status" aria-live="polite">TECLADO · ESPAÇO completar/avançar diálogo · ESC voltar ou fechar</p>
+    <button id="controller-help-toggle" type="button" aria-label="Mostrar controles" aria-controls="controller-help" aria-expanded="false" title="Controles">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.2l-.7 2.2a2 2 0 0 1-3.1 1l-2.4-1.8h-6.2l-2.4 1.8a2 2 0 0 1-3.1-1l-.7-2.2A4 4 0 0 1 6.5 9Z"/><path d="M8 12v4m-2-2h4m6-1h.01M18 15h.01"/></svg>
+    </button>
+
+    <aside id="controller-help" class="hidden" role="dialog" aria-modal="true" aria-labelledby="controller-help-title">
+        <div class="overlay-card controller-help-card">
+            <button id="controller-help-close" class="overlay-close" type="button" aria-label="Fechar controles">×</button>
+            <p class="controller-help-kicker">GUIA RÁPIDO</p>
+            <h2 id="controller-help-title">CONTROLES</h2>
+            <div class="controller-help-grid">
+                <section aria-labelledby="keyboard-controls-title">
+                    <h3 id="keyboard-controls-title">TECLADO E MOUSE</h3>
+                    <p>Use o mouse para apontar e clicar nos objetos.</p>
+                    <p><strong>ESPAÇO</strong> completa ou avança diálogos.</p>
+                    <p><strong>ESC</strong> volta ou fecha o painel aberto.</p>
+                </section>
+                <section aria-labelledby="gamepad-controls-title">
+                    <h3 id="gamepad-controls-title">CONTROLE</h3>
+                    <p><strong>DIRECIONAL</strong> move o cursor.</p>
+                    <p><strong>B</strong> seleciona ou avança; <strong>A</strong> volta.</p>
+                    <p><strong>X</strong> inventário; <strong>Y</strong> objetivos.</p>
+                    <p><strong>L / L1</strong> venda; <strong>START</strong> pausa.</p>
+                </section>
+            </div>
+            <p id="controller-status" role="status" aria-live="polite">Controle não conectado.</p>
+        </div>
+    </aside>
 
     <div id="crt-overlay"></div>
     <div id="crt-transition"></div>

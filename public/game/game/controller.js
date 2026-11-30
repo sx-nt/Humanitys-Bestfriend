@@ -3,9 +3,9 @@ import { advanceDialogue } from "../ui/dialogue.js";
 import { skipBoot } from "./boot.js";
 
 const BUTTONS = {
-    confirm: 2,
-    back: 1,
-    inventory: 0,
+    confirm: 1,
+    back: 0,
+    inventory: 2,
     objectives: 3,
     blindfold: 4,
     start: 9
@@ -20,6 +20,7 @@ const BLOCKING_LAYERS = [
     "inventory",
     "objectives",
     "safe-panel",
+    "controller-help",
     "document-viewer",
     "book-reader",
     "loading-screen"
@@ -35,8 +36,14 @@ let cursorX = 0;
 let cursorY = 0;
 let cursorWasActive = false;
 
+function isControllerHelpOpen() {
+    return !$("controller-help").classList.contains("hidden");
+}
+
 function getVisibleControls() {
-    return [...document.querySelectorAll("button:not(:disabled)")].filter(button =>
+    const scope = isControllerHelpOpen() ? $("controller-help") : document;
+
+    return [...scope.querySelectorAll("button:not(:disabled)")].filter(button =>
         button.getClientRects().length > 0 &&
         getComputedStyle(button).visibility !== "hidden" &&
         (!button.matches(".scene-hotspot") || isScenePointingMode())
@@ -55,7 +62,7 @@ function moveFocus(direction) {
 }
 
 function confirmFocusedControl() {
-    if (advanceDialogue()) return;
+    if (!isControllerHelpOpen() && advanceDialogue()) return;
 
     const controls = getVisibleControls();
     const focused = controls.includes(document.activeElement)
@@ -177,6 +184,7 @@ function pollGamepad(now) {
 
         if (pressButton(gamepad, BUTTONS.confirm)) {
             if (pointing) clickHotspotAtCursor();
+            else if (isControllerHelpOpen()) confirmFocusedControl();
             else if (!skipBoot()) confirmFocusedControl();
         }
         if (pressButton(gamepad, BUTTONS.back)) {
@@ -202,12 +210,10 @@ function setConnected(gamepad) {
     previousDirection = "";
     previousFrameAt = 0;
     cursorWasActive = false;
-    status.classList.add("hidden");
-    $("controller-help-toggle").setAttribute("aria-expanded", "false");
     $("game").classList.toggle("controller-connected", Boolean(gamepad));
     status.textContent = gamepad
-        ? "CONTROLE CONECTADO · DIRECIONAL mover cursor · B avançar/pular boot · A voltar · X inventário · Y objetivos · L/L1 venda · START pausa"
-        : "TECLADO · ESPAÇO completar/avançar diálogo · ESC voltar ou fechar";
+        ? "CONTROLE CONECTADO · B seleciona ou avança · A volta · X abre inventário · Y abre objetivos · L/L1 alterna venda · START pausa."
+        : "CONTROLE NÃO CONECTADO · Use mouse/teclado ou conecte um controle compatível.";
 
     if (gamepad && !animationFrame) animationFrame = requestAnimationFrame(pollGamepad);
     if (!gamepad && animationFrame) {

@@ -21,6 +21,31 @@ import { initGamepad } from "./game/controller.js";
 
 const boot = () => startBoot(startGame);
 
+function toggleControllerHelp() {
+    const button = $("controller-help-toggle");
+    const panel = $("controller-help");
+    const expanded = button.getAttribute("aria-expanded") !== "true";
+
+    button.setAttribute("aria-expanded", String(expanded));
+    button.setAttribute("aria-label", expanded ? "Ocultar controles" : "Mostrar controles");
+    panel.classList.toggle("hidden", !expanded);
+
+    if (expanded) $("controller-help-close").focus();
+    else button.focus();
+}
+
+function closeControllerHelp() {
+    const panel = $("controller-help");
+    const wasOpen = !panel.classList.contains("hidden");
+
+    if (!wasOpen) return false;
+    panel.classList.add("hidden");
+    $("controller-help-toggle").setAttribute("aria-expanded", "false");
+    $("controller-help-toggle").setAttribute("aria-label", "Mostrar controles");
+    $("controller-help-toggle").focus();
+    return true;
+}
+
 // LIGAÇÕES ENTRE MÓDULOS
 
 setSceneUIRenderer(() => {
@@ -55,18 +80,32 @@ const clicks = {
     "pause-button": togglePause,
     "resume-button": togglePause,
     "pause-restart-button": restartGame,
-    "controller-help-toggle": () => {
-        const button = $("controller-help-toggle");
-        const status = $("controller-status");
-        const expanded = button.getAttribute("aria-expanded") !== "true";
-        button.setAttribute("aria-expanded", String(expanded));
-        status.classList.toggle("hidden", !expanded);
-        button.setAttribute("aria-label", expanded ? "Ocultar controles" : "Mostrar controles");
-    }
+    "controller-help-toggle": toggleControllerHelp,
+    "controller-help-close": closeControllerHelp
 };
 
 Object.entries(clicks).forEach(([id, handler]) => {
     $(id).addEventListener("click", handler);
+});
+
+$("controller-help").addEventListener("click", event => {
+    if (event.target === event.currentTarget) closeControllerHelp();
+});
+
+$("controller-help").addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+
+    const controls = [...event.currentTarget.querySelectorAll("button:not(:disabled)")];
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
 });
 
 // Espaço completa a fala atual ou avança; fora do diálogo, pula o boot.
@@ -91,6 +130,12 @@ const SELF_CLOSING_LAYERS = ["document-viewer", "book-reader", "safe-panel"];
 
 document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+
+    if (closeControllerHelp()) {
+        event.preventDefault();
+        return;
+    }
+
     if (SELF_CLOSING_LAYERS.some(id => !$(id).classList.contains("hidden"))) return;
 
     if (state.isPaused) {

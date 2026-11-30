@@ -16,7 +16,7 @@ const go = (sceneName) => () => loadScene(sceneName);
 const HOTSPOT_POSITIONS = {
     beach: {
         "Examinar destroços": [20, 62, 20, 29],
-        "Coletar madeira": [20, 62, 20, 29],
+        "Coletar madeira": [75, 67, 13, 24],
         "Ir para os portões": [39, 38, 22, 56]
     },
     houseFront: {
@@ -25,9 +25,9 @@ const HOTSPOT_POSITIONS = {
         "Examinar ferramentas": [27, 72, 14, 24]
     },
     quarto: {
-        "Examinar quadro": [53, 6, 9, 20],
-        "Examinar espelho": [27, 6, 20, 21],
-        "Examinar armário": [74, 46, 22, 46],
+        "Examinar quadro": [27, 8, 12, 22],
+        "Examinar espelho": [48, 8, 7, 18],
+        "Examinar armário": [74, 48, 18, 44],
         "Explorar a cidade": [92, 48, 8, 48],
         "Voltar aos portões": [0, 42, 9, 48],
         "Examinar janelas": [76, 7, 18, 18]
@@ -38,7 +38,7 @@ const HOTSPOT_POSITIONS = {
         "Voltar ao quarto": [0, 42, 18, 50]
     },
     cofre: {
-        "Voltar": [0, 42, 18, 50],
+        "Voltar ao quarto": [0, 42, 18, 50],
         "Inserir senha": [25, 12, 50, 76]
     },
     cofreAberto: {
@@ -58,7 +58,8 @@ const HOTSPOT_POSITIONS = {
 const TEXT_ACTIONS = new Set([
     "Tapar as janelas",
     "Acessar cofre",
-    "Inserir senha"
+    "Ir para os portões",
+    "Voltar ao quarto"
 ]);
 
 const SCENE_ACTIONS = {
@@ -91,7 +92,7 @@ const SCENE_ACTIONS = {
     ],
 
     cofre: (s) => [
-        ["Voltar", go("quadroZoom")],
+        ["Voltar ao quarto", go("quarto")],
         !s.safeOpen && ["Inserir senha", openSafePanel]
     ],
 
@@ -111,13 +112,14 @@ const SCENE_ACTIONS = {
     ]
 };
 
-function createActionButton(label, action, position) {
+function createActionButton(label, action, position, index) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "scene-hotspot";
 
     if (TEXT_ACTIONS.has(label)) {
         button.classList.add("scene-text-action");
+        button.style.setProperty("--scene-action-bottom", `${16 + index * 48}px`);
     } else {
         button.style.left = `${position[0]}%`;
         button.style.top = `${position[1]}%`;
@@ -144,6 +146,6 @@ export function updateSceneActions() {
 
     container.replaceChildren(...actions.map(([label, action], index) => {
         const fallbackPosition = [5 + index * 15, 82, 13, 14];
-        return createActionButton(label, action, positions[label] ?? fallbackPosition);
+        return createActionButton(label, action, positions[label] ?? fallbackPosition, index);
     }));
 }
