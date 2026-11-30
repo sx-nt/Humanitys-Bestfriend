@@ -37,13 +37,15 @@ export function advanceDialogue() {
     const { box, next } = elements();
     if (box.classList.contains("hidden")) return false;
 
+    if (skipTyping()) return true;
+
     if (next.getClientRects().length) {
         if (!next.disabled) next.click();
         return true;
     }
-    if (skipTyping()) return true;
 
     const controls = [...box.querySelectorAll("button:not(:disabled)")].filter(button =>
+
 
         button.getClientRects().length > 0 && getComputedStyle(button).visibility !== "hidden"
     );
@@ -207,7 +209,7 @@ export function showDialogue(lines, callback = null, speaker = "MEE") {
 
     async function showCurrentLine() {
         busy = true;
-        next.disabled = false;
+        next.disabled = true;
         next.textContent = "Avançar";
         next.classList.remove("hidden");
 
@@ -215,14 +217,11 @@ export function showDialogue(lines, callback = null, speaker = "MEE") {
         if (id !== session) return;
 
         busy = false;
+        next.disabled = false;
     }
 
     next.onclick = async () => {
-        if (id !== session || next.disabled) return;
-        if (busy) {
-            skipTyping();
-            return;
-        }
+        if (id !== session || next.disabled || busy) return;
 
         busy = true;
         next.disabled = true;

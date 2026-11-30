@@ -25,12 +25,12 @@ const HOTSPOT_POSITIONS = {
         "Examinar ferramentas": [27, 72, 14, 24]
     },
     quarto: {
-        "Examinar quadro": [27, 4, 19, 40],
-        "Examinar espelho": [69, 4, 19, 40],
-        "Examinar armário": [39, 43, 23, 40],
-        "Explorar a cidade": [72, 51, 26, 43],
-        "Voltar aos portões": [0, 40, 15, 55],
-        "Examinar janelas": [71, 4, 25, 42]
+        "Examinar quadro": [53, 6, 9, 20],
+        "Examinar espelho": [27, 6, 20, 21],
+        "Examinar armário": [74, 46, 22, 46],
+        "Explorar a cidade": [92, 48, 8, 48],
+        "Voltar aos portões": [0, 42, 9, 48],
+        "Examinar janelas": [76, 7, 18, 18]
     },
     quadroZoom: {
         "Remover o quadro": [20, 10, 60, 75],
@@ -109,12 +109,12 @@ function createActionButton(label, action, position) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "scene-hotspot";
-    button.setAttribute("aria-label", label);
-    button.textContent = label;
     button.style.left = `${position[0]}%`;
     button.style.top = `${position[1]}%`;
     button.style.width = `${position[2]}%`;
     button.style.height = `${position[3]}%`;
+    button.setAttribute("aria-label", label);
+    button.textContent = label;
 
     // Ignora cliques durante transição, diálogo, pausa ou game over
     button.addEventListener("click", () => {

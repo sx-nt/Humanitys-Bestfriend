@@ -54,7 +54,7 @@
                 </div>
             </div>
         </div>
-        <p id="boot-skip-hint" class="skip-hint">PRESSIONE ESPAÇO PARA PULAR</p>
+        <p id="boot-skip-hint" class="skip-hint">PRESSIONE ESPAÇO OU B PARA PULAR</p>
     </section>
 
     <!-- CENÁRIO -->
@@ -62,13 +62,16 @@
         <img id="background" src="" alt="Cenário">
         <img id="mirror-key-overlay" class="hidden" src="assets/items/chave.png" alt="Chave sobre o espelho">
         <div id="scene-actions" role="group" aria-label="Pontos de interação do cenário"></div>
-        <div id="game-cursor" class="game-cursor hidden" aria-hidden="true"></div>
     </div>
+    <div id="game-cursor" class="game-cursor hidden" aria-hidden="true"></div>
 
     <div id="top-hud" class="hidden" aria-label="Controles do jogo">
         <button id="inventory-toggle" type="button" aria-expanded="false">Inventário</button>
         <button id="objectives-toggle" type="button" aria-expanded="false">Objetivos</button>
         <button id="pause-button" type="button" aria-expanded="false">Pausar</button>
+        <button id="controller-help-toggle" type="button" aria-label="Mostrar controles" aria-controls="controller-status" aria-expanded="false" title="Controles">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.2l-.7 2.2a2 2 0 0 1-3.1 1l-2.4-1.8h-6.2l-2.4 1.8a2 2 0 0 1-3.1-1l-.7-2.2A4 4 0 0 1 6.5 9Z"/><path d="M8 12v4m-2-2h4m6-1h.01M18 15h.01"/></svg>
+        </button>
         <div id="battery-meter" role="status" aria-label="Bateria do MEE">
             <span>BATERIA</span>
             <div class="battery-track"><div id="battery-level"></div></div>
@@ -213,7 +216,7 @@
         <button id="restart-button" type="button">RESTART</button>
     </section>
 
-    <p id="controller-status" class="controller-status hidden" role="status" aria-live="polite"></p>
+    <p id="controller-status" class="controller-status hidden" role="status" aria-live="polite">TECLADO · ESPAÇO completar/avançar diálogo · ESC voltar ou fechar</p>
 
     <div id="crt-overlay"></div>
     <div id="crt-transition"></div>

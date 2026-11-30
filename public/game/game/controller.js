@@ -1,11 +1,13 @@
 import { $ } from "../core/utils.js";
 import { advanceDialogue } from "../ui/dialogue.js";
+import { skipBoot } from "./boot.js";
 
 const BUTTONS = {
     confirm: 2,
     back: 1,
     inventory: 0,
     objectives: 3,
+    blindfold: 4,
     start: 9
 };
 const DIRECTIONS = { up: 12, down: 13, left: 14, right: 15 };
@@ -97,9 +99,9 @@ function getDirection(gamepad) {
 }
 
 function moveVirtualCursor(gamepad, deltaSeconds) {
-    const scene = $("scene");
+    const game = $("game");
     const cursor = $("game-cursor");
-    const bounds = scene.getBoundingClientRect();
+    const bounds = game.getBoundingClientRect();
     const direction = getDirection(gamepad);
     const magnitude = Math.hypot(direction.x, direction.y) || 1;
     const scale = CURSOR_SPEED * Math.min(deltaSeconds, 0.05) / magnitude;
@@ -109,14 +111,15 @@ function moveVirtualCursor(gamepad, deltaSeconds) {
     cursor.style.left = `${cursorX}px`;
     cursor.style.top = `${cursorY}px`;
 
-    const hovered = document.elementFromPoint(bounds.left + cursorX, bounds.top + cursorY);
+    const gameBounds = game.getBoundingClientRect();
+    const hovered = document.elementFromPoint(gameBounds.left + cursorX, gameBounds.top + cursorY);
     const target = hovered?.closest(".scene-hotspot");
     cursor.dataset.target = String(Boolean(target));
 }
 
 function clickHotspotAtCursor() {
-    const scene = $("scene");
-    const bounds = scene.getBoundingClientRect();
+    const game = $("game");
+    const bounds = game.getBoundingClientRect();
     const target = document.elementFromPoint(bounds.left + cursorX, bounds.top + cursorY)
         ?.closest(".scene-hotspot");
     target?.click();
@@ -149,9 +152,10 @@ function updateCursorMode() {
     cursor.classList.toggle("hidden", !active);
 
     if (active && !cursorWasActive) {
-        const bounds = scene.getBoundingClientRect();
-        cursorX = bounds.width * 0.5;
-        cursorY = bounds.height * 0.68;
+        const bounds = $("game").getBoundingClientRect();
+        const sceneBounds = scene.getBoundingClientRect();
+        cursorX = sceneBounds.left - bounds.left + sceneBounds.width * 0.5;
+        cursorY = sceneBounds.top - bounds.top + sceneBounds.height * 0.68;
         cursor.style.left = `${cursorX}px`;
         cursor.style.top = `${cursorY}px`;
     }
@@ -173,13 +177,14 @@ function pollGamepad(now) {
 
         if (pressButton(gamepad, BUTTONS.confirm)) {
             if (pointing) clickHotspotAtCursor();
-            else confirmFocusedControl();
+            else if (!skipBoot()) confirmFocusedControl();
         }
         if (pressButton(gamepad, BUTTONS.back)) {
             document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
         }
         if (pressButton(gamepad, BUTTONS.inventory)) trigger("inventory-toggle");
         if (pressButton(gamepad, BUTTONS.objectives)) trigger("objectives-toggle");
+        if (pressButton(gamepad, BUTTONS.blindfold)) trigger("blindfold-button");
         if (pressButton(gamepad, BUTTONS.start)) {
             if ($("pause-menu").classList.contains("hidden")) trigger("pause-button");
             else trigger("resume-button");
@@ -197,10 +202,12 @@ function setConnected(gamepad) {
     previousDirection = "";
     previousFrameAt = 0;
     cursorWasActive = false;
-    status.classList.toggle("hidden", !gamepad);
+    status.classList.add("hidden");
+    $("controller-help-toggle").setAttribute("aria-expanded", "false");
+    $("game").classList.toggle("controller-connected", Boolean(gamepad));
     status.textContent = gamepad
-        ? "CONTROLE CONECTADO · DIRECIONAL mover cursor · B selecionar · A voltar · X inventário · Y objetivos · START pausa"
-        : "";
+        ? "CONTROLE CONECTADO · DIRECIONAL mover cursor · B avançar/pular boot · A voltar · X inventário · Y objetivos · L/L1 venda · START pausa"
+        : "TECLADO · ESPAÇO completar/avançar diálogo · ESC voltar ou fechar";
 
     if (gamepad && !animationFrame) animationFrame = requestAnimationFrame(pollGamepad);
     if (!gamepad && animationFrame) {

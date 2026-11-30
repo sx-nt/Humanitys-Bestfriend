@@ -54,7 +54,15 @@ const clicks = {
     "save-button": saveGame,
     "pause-button": togglePause,
     "resume-button": togglePause,
-    "pause-restart-button": restartGame
+    "pause-restart-button": restartGame,
+    "controller-help-toggle": () => {
+        const button = $("controller-help-toggle");
+        const status = $("controller-status");
+        const expanded = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(expanded));
+        status.classList.toggle("hidden", !expanded);
+        button.setAttribute("aria-label", expanded ? "Ocultar controles" : "Mostrar controles");
+    }
 };
 
 Object.entries(clicks).forEach(([id, handler]) => {

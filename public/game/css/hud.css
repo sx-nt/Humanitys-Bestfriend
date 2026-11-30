@@ -69,7 +69,7 @@
 
 .game-cursor {
     position: absolute;
-    z-index: 8;
+    z-index: 30;
     width: 24px;
     height: 32px;
     pointer-events: none;
@@ -84,13 +84,18 @@
     filter: drop-shadow(0 0 5px var(--color-brand-hover)) drop-shadow(2px 2px 0 var(--color-black));
 }
 
+#game.controller-connected,
+#game.controller-connected * {
+    cursor: none !important;
+}
+
 #scene.controller-active,
 #scene.controller-active .scene-hotspot {
     cursor: none;
 }
 
-
 #blindfold-button {
+
     position: absolute;
     top: 68px;
     left: 24px;
@@ -126,6 +131,20 @@
 #top-hud button {
     padding: 8px 12px;
     font-size: 11px;
+}
+
+#controller-help-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 36px;
+    padding: 8px;
+}
+
+#controller-help-toggle[aria-expanded="true"] {
+    color: var(--color-highlight);
+    border-color: var(--color-highlight);
 }
 
 #battery-meter {
@@ -215,6 +234,12 @@
     #top-hud button {
         padding: 7px 8px;
         font-size: 9px;
+    }
+
+    #controller-help-toggle {
+        min-width: 34px;
+        min-height: 32px;
+        padding: 6px;
     }
 
     .battery-track {
