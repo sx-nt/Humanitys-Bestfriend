@@ -55,6 +55,12 @@ const HOTSPOT_POSITIONS = {
     }
 };
 
+const TEXT_ACTIONS = new Set([
+    "Tapar as janelas",
+    "Acessar cofre",
+    "Inserir senha"
+]);
+
 const SCENE_ACTIONS = {
 
     beach: (s) => [
@@ -109,10 +115,15 @@ function createActionButton(label, action, position) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "scene-hotspot";
-    button.style.left = `${position[0]}%`;
-    button.style.top = `${position[1]}%`;
-    button.style.width = `${position[2]}%`;
-    button.style.height = `${position[3]}%`;
+
+    if (TEXT_ACTIONS.has(label)) {
+        button.classList.add("scene-text-action");
+    } else {
+        button.style.left = `${position[0]}%`;
+        button.style.top = `${position[1]}%`;
+        button.style.width = `${position[2]}%`;
+        button.style.height = `${position[3]}%`;
+    }
     button.setAttribute("aria-label", label);
     button.textContent = label;
 

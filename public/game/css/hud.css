@@ -42,6 +42,13 @@
     position: absolute;
     inset: 0;
     z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px;
+    box-sizing: border-box;
     pointer-events: none;
 }
 
@@ -58,6 +65,32 @@
 
 .scene-hotspot:hover {
     background: transparent;
+}
+
+.scene-text-action {
+    position: relative;
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-hud-bg);
+    color: var(--color-accent);
+    font: inherit;
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 1;
+    text-align: left;
+    text-transform: uppercase;
+    pointer-events: auto;
+}
+
+.scene-text-action:hover,
+.scene-text-action:focus-visible {
+    border-color: var(--color-highlight);
+    background: var(--color-hud-bg);
+    color: var(--color-highlight);
 }
 
 .scene-hotspot:focus-visible {
@@ -240,6 +273,18 @@
         min-width: 34px;
         min-height: 32px;
         padding: 6px;
+    }
+
+    #scene-actions {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .scene-text-action {
+        min-height: 38px;
+        max-width: 70vw;
+        padding: 7px 9px;
+        font-size: 9px;
     }
 
     .battery-track {
