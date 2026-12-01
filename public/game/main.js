@@ -10,12 +10,12 @@ import { togglePause, saveGame, updateBlindfoldButton } from "./ui/hud.js";
 import { setOpenableItems, toggleInventory, closeInventory } from "./ui/inventory.js";
 import { initReaders, openDocumentViewer, openBookReader } from "./ui/readers.js";
 import { initSafePanel, closeSafePanel } from "./ui/safe.js";
-import { setSceneUIRenderer } from "./game/scene-loader.js";
-import { updateSceneActions } from "./game/actions.js";
+import { setSceneUIRenderer, isInteractionBlocked } from "./game/scene-loader.js";
+import { updateSceneActions, getBackToRoomAction } from "./game/actions.js";
 import { toggleBlindfold } from "./game/blindfold.js";
 import { unlockSafe, requestSafeHint } from "./game/house.js";
 import { startBoot, skipBoot } from "./game/boot.js";
-import { startGame, restartGame, handleBookClosed } from "./game/flow.js";
+import { startGame, restartGame, handleBookClosed, setOnGameStarted } from "./game/flow.js";
 import { initGamepad } from "./game/controller.js";
 
 
@@ -32,6 +32,15 @@ function toggleControllerHelp() {
 
     if (expanded) $("controller-help-close").focus();
     else button.focus();
+}
+
+// Abre o guia de controles (logo após o boot)
+function openControllerHelp() {
+    const button = $("controller-help-toggle");
+    button.setAttribute("aria-expanded", "true");
+    button.setAttribute("aria-label", "Ocultar controles");
+    $("controller-help").classList.remove("hidden");
+    $("controller-help-close").focus();
 }
 
 function closeControllerHelp() {
@@ -58,6 +67,7 @@ setOpenableItems({
     "livro": { hint: "Ler", action: openBookReader }
 });
 
+setOnGameStarted(openControllerHelp);
 initReaders({ onBookClosed: handleBookClosed });
 initSafePanel({ getCode: safeCode, onUnlock: unlockSafe, onHint: requestSafeHint });
 initObjectives();
@@ -191,6 +201,14 @@ document.addEventListener("keydown", (event) => {
     if (closeInventory() || closeObjectives()) {
         event.preventDefault();
         playUiSound("popupClose");
+        return;
+    }
+
+    // Sem painéis abertos: volta ao quarto nas cenas que têm essa opção
+    const backToRoom = getBackToRoomAction();
+    if (backToRoom && !isInteractionBlocked() && !$("interface").classList.contains("hidden")) {
+        event.preventDefault();
+        backToRoom.click();
     }
 }, true); // captura: decide antes dos handlers que fecham os leitores e o cofre
 

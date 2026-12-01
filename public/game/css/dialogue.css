@@ -108,6 +108,7 @@
 }
 
 #game.dialogue-active #scene-actions,
+#game.dialogue-active #scene-text-actions,
 #game.dialogue-active #blindfold-button {
     opacity: 0;
     visibility: hidden;

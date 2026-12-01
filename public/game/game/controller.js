@@ -2,11 +2,13 @@ import { $ } from "../core/utils.js";
 import { advanceDialogue } from "../ui/dialogue.js";
 import { skipBoot } from "./boot.js";
 
+// Layout "standard" da Gamepad API para o controle SNES:
+// 0 = A, 1 = B, 2 = X, 3 = Y, 4 = L, 9 = START.
 const BUTTONS = {
     confirm: 0,
-    back: 2,
-    inventory: 3,
-    objectives: 1,
+    back: 1,
+    inventory: 2,
+    objectives: 3,
     blindfold: 4,
     start: 9
 };
@@ -14,6 +16,7 @@ const DIRECTIONS = { up: 12, down: 13, left: 14, right: 15 };
 const AXIS_DEADZONE = 0.18;
 const FOCUS_REPEAT_DELAY = 180;
 const CURSOR_SPEED = 620;
+const SCREENS = ["start-screen", "game-over", "chapter-end"];
 const BLOCKING_LAYERS = [
     "dialogue",
     "pause-menu",
@@ -54,8 +57,16 @@ function getActiveModal() {
         })[0] ?? null;
 }
 
+// Tela cheia visível (início, game over, fim) que aceita navegação por menu.
+function getActiveScreen() {
+    return SCREENS.map(id => $(id)).find(screen => !screen.classList.contains("hidden")) ?? null;
+}
+
 function getVisibleControls() {
-    const scope = getActiveModal() ?? document;
+    // Fora de modais e telas, não há menu para navegar: o A não pode
+    // "cair" em botões da barra superior (ex.: abrir o inventário sozinho).
+    const scope = getActiveModal() ?? getActiveScreen();
+    if (!scope) return [];
 
     return [...scope.querySelectorAll(
         "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])"
@@ -103,6 +114,7 @@ function isScenePointingMode() {
     const scene = $("scene");
     const actions = $("scene-actions");
     return !scene.classList.contains("hidden") &&
+        !$("interface").classList.contains("hidden") &&
         !$("game").classList.contains("scene-loading") &&
         !BLOCKING_LAYERS.some(id => !$(id).classList.contains("hidden")) &&
         getComputedStyle(actions).visibility !== "hidden";
@@ -136,7 +148,11 @@ function moveVirtualCursor(gamepad, deltaSeconds) {
 
     const gameBounds = game.getBoundingClientRect();
     const hovered = document.elementFromPoint(gameBounds.left + cursorX, gameBounds.top + cursorY);
-    const target = hovered?.closest(".scene-hotspot:not(.scene-text-action)");
+    const target = hovered?.closest(".scene-hotspot, .scene-text-action");
+    document.querySelectorAll(".scene-text-action.cursor-hover").forEach(button => {
+        if (button !== target) button.classList.remove("cursor-hover");
+    });
+    target?.classList.toggle("cursor-hover", target.matches(".scene-text-action"));
     cursor.dataset.target = String(Boolean(target));
 }
 
@@ -144,7 +160,7 @@ function clickHotspotAtCursor() {
     const game = $("game");
     const bounds = game.getBoundingClientRect();
     const target = document.elementFromPoint(bounds.left + cursorX, bounds.top + cursorY)
-        ?.closest(".scene-hotspot");
+        ?.closest(".scene-hotspot, .scene-text-action");
     target?.click();
 }
 
@@ -236,7 +252,7 @@ function setConnected(gamepad) {
     cursorWasActive = false;
     $("game").classList.toggle("controller-connected", Boolean(gamepad));
     status.textContent = gamepad
-        ? "CONTROLE CONECTADO · A confirma/avança · B fecha painéis · X inventário · Y objetivos · L venda · START inicia/pausa."
+        ? "CONTROLE CONECTADO · A confirma/avança · B volta/fecha painéis · X inventário · Y objetivos · L venda · START inicia/pausa."
         : "CONTROLE NÃO CONECTADO · Use mouse/teclado ou conecte um controle compatível.";
 
     if (gamepad && !animationFrame) animationFrame = requestAnimationFrame(pollGamepad);
@@ -259,7 +275,7 @@ export function initGamepad() {
         const cursor = $("game-cursor");
         cursor.style.left = `${cursorX}px`;
         cursor.style.top = `${cursorY}px`;
-        cursor.dataset.target = "false";
+        cursor.dataset.target = "true";
         cursor.classList.remove("hidden");
         $("scene").classList.add("controller-active");
         cursorWasActive = true;

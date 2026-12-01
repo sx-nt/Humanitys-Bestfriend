@@ -97,17 +97,11 @@
     pointer-events: none;
 }
 
+/* Áreas clicáveis invisíveis sobre os objetos do cenário */
 #scene-actions {
     position: absolute;
     inset: 0;
     z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 16px;
-    box-sizing: border-box;
     pointer-events: none;
 }
 
@@ -126,25 +120,22 @@
     background: transparent;
 }
 
-.scene-text-action {
-    position: fixed;
-    left: clamp(12px, 3vw, 40px);
-    bottom: var(--scene-action-bottom, 16px);
-    z-index: 20;
-    width: auto;
-    height: auto;
-    min-height: 40px;
-    padding: 8px 12px;
-    border: 1px solid var(--color-border);
-    background: var(--color-hud-bg);
-    color: var(--color-accent);
-    font: inherit;
-    font-size: 11px;
-    line-height: 1.4;
-    opacity: 1;
-    text-align: left;
-    text-transform: uppercase;
-    pointer-events: auto;
+/* Ações de texto na parte inferior (mesmo formato de antes do controle) */
+#scene-text-actions {
+    position: absolute;
+    bottom: 25px;
+    left: 25px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    transition: opacity 0.2s ease;
+}
+
+/* Cursor do controle sobre uma ação de texto */
+.scene-text-action.cursor-hover {
+    background: var(--color-button-hover);
 }
 
 .scene-hotspot:focus-visible {
@@ -321,18 +312,6 @@
     .controller-help-grid {
         grid-template-columns: 1fr;
         gap: 8px;
-    }
-
-    #scene-actions {
-        padding: 10px;
-        gap: 6px;
-    }
-
-    .scene-text-action {
-        min-height: 38px;
-        max-width: 70vw;
-        padding: 7px 9px;
-        font-size: 9px;
     }
 
     .battery-track {

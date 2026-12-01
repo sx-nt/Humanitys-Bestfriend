@@ -150,6 +150,41 @@
     100% { opacity: 0; }
 }
 
+/* AVISO DE ITEM ADICIONADO: mesmo estilo, logo abaixo do aviso de objetivo */
+
+#item-notice {
+    position: absolute;
+    top: 78px;
+    left: 50%;
+    z-index: 14;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 90vw;
+    padding: 3px 10px;
+
+    color: var(--obj-text);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+#item-notice::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    background: var(--obj-accent);
+}
+
+#item-notice.item-notice-show {
+    animation: objective-notice 2.8s ease forwards;
+}
+
 /* Ponto vermelho no botão até o painel ser aberto */
 #objectives-toggle.objective-unseen::after {
     content: "";
@@ -167,13 +202,19 @@
         font-size: 8px;
     }
 
+    #item-notice {
+        top: 70px;
+        font-size: 8px;
+    }
+
     #objectives .overlay-card {
         padding: 24px 16px 18px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #objective-notice.objective-notice-show {
+    #objective-notice.objective-notice-show,
+    #item-notice.item-notice-show {
         animation: none;
         opacity: 0.85;
     }

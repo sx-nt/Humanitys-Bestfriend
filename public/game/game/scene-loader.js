@@ -80,6 +80,7 @@ export function loadScene(sceneName, onLoaded = null) {
 
     setLoading(true);
     $("scene-actions").replaceChildren();
+    $("scene-text-actions").replaceChildren();
 
     preloadImage(imagePath).then(() => {
         if (token !== loadToken) return;

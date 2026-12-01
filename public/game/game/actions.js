@@ -24,31 +24,23 @@ const HOTSPOT_POSITIONS = {
         "Examinar ferramentas": [27, 72, 14, 24]
     },
     quarto: {
-        "Examinar quadro": [48, 8, 12, 22],
-        "Examinar espelho": [27, 8, 7, 18],
-        "Examinar armário": [74, 26, 18, 28],
-        "Examinar janelas": [76, 7, 18, 18]
+        "Examinar quadro": [48, 7, 6.5, 14],
+        "Examinar espelho": [26.5, 7, 13.5, 15],
+        "Examinar armário": [78.5, 25, 14, 15],
+        "Examinar janelas": [77, 10, 17, 15]
     },
     quadroZoom: {
-        "Remover o quadro": [20, 10, 60, 75],
-        "Acessar cofre": [20, 10, 60, 75],
-        "Voltar ao quarto": [0, 42, 18, 50]
+        "Remover o quadro": [36, 11, 30, 74],
+        "Acessar cofre": [36, 11, 30, 74]
     },
     cofre: {
-        "Voltar ao quarto": [0, 42, 18, 50],
-        "Inserir senha": [25, 12, 50, 76]
+        "Inserir senha": [37, 13, 27, 76]
     },
     cofreAberto: {
-        "Pegar o livro": [30, 12, 40, 76],
-        "Voltar ao quarto": [0, 42, 18, 50]
-    },
-    ww: {
-        "Tapar as janelas": [20, 8, 60, 78],
-        "Voltar ao quarto": [0, 42, 18, 50]
+        "Pegar o livro": [37, 13, 30, 76]
     },
     mirror: {
-        "Coletar chave": [34, 20, 32, 58],
-        "Voltar ao quarto": [0, 42, 18, 50]
+        "Coletar chave": [20, 10, 60, 80]
     }
 };
 
@@ -57,7 +49,6 @@ const TEXT_ACTIONS = new Set([
     "Explorar a cidade",
     "Voltar aos portões",
     "Tapar as janelas",
-    "Acessar cofre",
     "Ir para os portões",
     "Voltar ao quarto"
 ]);
@@ -86,7 +77,7 @@ function prioritizeTextAction() {
             return;
         }
 
-        const button = $("scene-actions").querySelector(".scene-text-action");
+        const button = $("scene-text-actions").querySelector(".scene-text-action");
         if (!button) return;
 
         document.dispatchEvent(new CustomEvent("scene-text-action-focused", {
@@ -147,22 +138,23 @@ const SCENE_ACTIONS = {
     ]
 };
 
-function createActionButton(label, action, position, index) {
+function createActionButton(label, action, position) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "scene-hotspot";
+    button.textContent = label;
 
+    // Ações de texto: botões comuns na parte inferior (formato original).
+    // As demais são áreas clicáveis invisíveis sobre o objeto no cenário.
     if (TEXT_ACTIONS.has(label)) {
-        button.classList.add("scene-text-action");
-        button.style.setProperty("--scene-action-bottom", `${16 + index * 48}px`);
+        button.className = "scene-text-action";
     } else {
+        button.className = "scene-hotspot";
+        button.setAttribute("aria-label", label);
         button.style.left = `${position[0]}%`;
         button.style.top = `${position[1]}%`;
         button.style.width = `${position[2]}%`;
         button.style.height = `${position[3]}%`;
     }
-    button.setAttribute("aria-label", label);
-    button.textContent = label;
 
     // Ignora cliques durante transição, diálogo, pausa ou game over
     button.addEventListener("click", () => {
@@ -174,16 +166,21 @@ function createActionButton(label, action, position, index) {
     return button;
 }
 
+// Botão "Voltar ao quarto" do cenário atual, se houver (usado pelo B / Esc).
+export function getBackToRoomAction() {
+    return [...$("scene-text-actions").querySelectorAll(".scene-text-action")]
+        .find(button => button.textContent === "Voltar ao quarto") ?? null;
+}
+
 export function updateSceneActions() {
-    const container = $("scene-actions");
     const getActions = SCENE_ACTIONS[state.currentScene];
     const actions = getActions ? getActions(state).filter(Boolean) : [];
     const positions = HOTSPOT_POSITIONS[state.currentScene] ?? {};
-    let textActionIndex = 0;
 
-    container.replaceChildren(...actions.map(([label, action], index) => {
-        const fallbackPosition = [5 + index * 15, 82, 13, 14];
-        const actionIndex = TEXT_ACTIONS.has(label) ? textActionIndex++ : index;
-        return createActionButton(label, action, positions[label] ?? fallbackPosition, actionIndex);
-    }));
+    const buttons = actions.map(([label, action], index) =>
+        createActionButton(label, action, positions[label] ?? [5 + index * 15, 82, 13, 14])
+    );
+
+    $("scene-actions").replaceChildren(...buttons.filter(button => button.matches(".scene-hotspot")));
+    $("scene-text-actions").replaceChildren(...buttons.filter(button => button.matches(".scene-text-action")));
 }
