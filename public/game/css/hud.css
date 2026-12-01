@@ -228,16 +228,14 @@
 }
 
 #controller-help-toggle {
-    position: fixed;
-    top: 64px;
-    right: 18px;
-    z-index: 56;
+    justify-self: center;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 38px;
+    gap: 8px;
     min-height: 36px;
-    padding: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
 }
 
 #controller-help-toggle[aria-expanded="true"] {
@@ -332,14 +330,6 @@
     #top-hud button {
         padding: 7px 8px;
         font-size: 9px;
-    }
-
-    #controller-help-toggle {
-        top: 56px;
-        right: 10px;
-        min-width: 34px;
-        min-height: 32px;
-        padding: 6px;
     }
 
     #controller-help .controller-help-card {

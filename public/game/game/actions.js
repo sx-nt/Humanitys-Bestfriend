@@ -21,15 +21,12 @@ const HOTSPOT_POSITIONS = {
     },
     houseFront: {
         "Coletar ferramentas": [27, 72, 14, 24],
-        "Entrar na casa": [39, 43, 25, 38],
         "Examinar ferramentas": [27, 72, 14, 24]
     },
     quarto: {
-        "Examinar quadro": [27, 8, 12, 22],
-        "Examinar espelho": [48, 8, 7, 18],
-        "Examinar armário": [74, 48, 18, 44],
-        "Explorar a cidade": [92, 48, 8, 48],
-        "Voltar aos portões": [0, 42, 9, 48],
+        "Examinar quadro": [48, 8, 12, 22],
+        "Examinar espelho": [27, 8, 7, 18],
+        "Examinar armário": [74, 26, 18, 28],
         "Examinar janelas": [76, 7, 18, 18]
     },
     quadroZoom: {
@@ -56,11 +53,50 @@ const HOTSPOT_POSITIONS = {
 };
 
 const TEXT_ACTIONS = new Set([
+    "Entrar na casa",
+    "Explorar a cidade",
+    "Voltar aos portões",
     "Tapar as janelas",
     "Acessar cofre",
     "Ir para os portões",
     "Voltar ao quarto"
 ]);
+
+const INTERACTION_LAYERS = [
+    "dialogue",
+    "pause-menu",
+    "inventory",
+    "objectives",
+    "safe-panel",
+    "controller-help",
+    "document-viewer",
+    "book-reader",
+    "loading-screen"
+];
+
+function prioritizeTextAction() {
+    const waitForInteraction = () => {
+        if (state.isGameOver || state.gameFinished) return;
+
+        const modalIsOpen = INTERACTION_LAYERS.some(id =>
+            !$(id).classList.contains("hidden")
+        );
+        if (isInteractionBlocked() || modalIsOpen) {
+            requestAnimationFrame(waitForInteraction);
+            return;
+        }
+
+        const button = $("scene-actions").querySelector(".scene-text-action");
+        if (!button) return;
+
+        button.focus({ preventScroll: true });
+        document.dispatchEvent(new CustomEvent("scene-text-action-focused", {
+            detail: { button }
+        }));
+    };
+
+    requestAnimationFrame(waitForInteraction);
+}
 
 const SCENE_ACTIONS = {
 
@@ -133,6 +169,7 @@ function createActionButton(label, action, position, index) {
     button.addEventListener("click", () => {
         if (isInteractionBlocked()) return;
         action();
+        prioritizeTextAction();
     });
 
     return button;
@@ -143,9 +180,11 @@ export function updateSceneActions() {
     const getActions = SCENE_ACTIONS[state.currentScene];
     const actions = getActions ? getActions(state).filter(Boolean) : [];
     const positions = HOTSPOT_POSITIONS[state.currentScene] ?? {};
+    let textActionIndex = 0;
 
     container.replaceChildren(...actions.map(([label, action], index) => {
         const fallbackPosition = [5 + index * 15, 82, 13, 14];
-        return createActionButton(label, action, positions[label] ?? fallbackPosition, index);
+        const actionIndex = TEXT_ACTIONS.has(label) ? textActionIndex++ : index;
+        return createActionButton(label, action, positions[label] ?? fallbackPosition, actionIndex);
     }));
 }

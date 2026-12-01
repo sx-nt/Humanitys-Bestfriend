@@ -9,7 +9,7 @@ import { initNotifications } from "./ui/notifications.js";
 import { togglePause, saveGame, updateBlindfoldButton } from "./ui/hud.js";
 import { setOpenableItems, toggleInventory, closeInventory } from "./ui/inventory.js";
 import { initReaders, openDocumentViewer, openBookReader } from "./ui/readers.js";
-import { initSafePanel } from "./ui/safe.js";
+import { initSafePanel, closeSafePanel } from "./ui/safe.js";
 import { setSceneUIRenderer } from "./game/scene-loader.js";
 import { updateSceneActions } from "./game/actions.js";
 import { toggleBlindfold } from "./game/blindfold.js";
@@ -92,21 +92,59 @@ $("controller-help").addEventListener("click", event => {
     if (event.target === event.currentTarget) closeControllerHelp();
 });
 
-$("controller-help").addEventListener("keydown", event => {
+const MODAL_LAYERS = [
+    "controller-help",
+    "document-viewer",
+    "book-reader",
+    "safe-panel",
+    "inventory",
+    "objectives",
+    "pause-menu",
+    "dialogue",
+    "loading-screen"
+];
+
+function getVisibleModal() {
+    return MODAL_LAYERS
+        .map(id => $(id))
+        .filter(layer => !layer.classList.contains("hidden"))
+        .sort((first, second) => {
+            const zIndexDifference =
+                (Number.parseInt(getComputedStyle(second).zIndex, 10) || 0) -
+                (Number.parseInt(getComputedStyle(first).zIndex, 10) || 0);
+            if (zIndexDifference) return zIndexDifference;
+
+            return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1;
+        })[0] ?? null;
+}
+
+document.addEventListener("keydown", event => {
     if (event.key !== "Tab") return;
 
-    const controls = [...event.currentTarget.querySelectorAll("button:not(:disabled)")];
-    const first = controls[0];
-    const last = controls[controls.length - 1];
+    const modal = getVisibleModal();
+    if (!modal) return;
 
-    if (event.shiftKey && document.activeElement === first) {
+    const controls = [...modal.querySelectorAll(
+        "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])"
+    )].filter(control => control.getClientRects().length > 0 &&
+        getComputedStyle(control).visibility !== "hidden");
+    if (!controls.length) {
         event.preventDefault();
-        last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+        return;
     }
-});
+
+    const currentIndex = controls.indexOf(document.activeElement);
+    if (currentIndex === -1) {
+        event.preventDefault();
+        controls[event.shiftKey ? controls.length - 1 : 0].focus();
+    } else if (event.shiftKey && currentIndex === 0) {
+        event.preventDefault();
+        controls[controls.length - 1].focus();
+    } else if (!event.shiftKey && currentIndex === controls.length - 1) {
+        event.preventDefault();
+        controls[0].focus();
+    }
+}, true);
 
 // Espaço completa a fala atual ou avança; fora do diálogo, pula o boot.
 document.addEventListener("keydown", (event) => {
@@ -124,9 +162,9 @@ document.addEventListener("keydown", (event) => {
 
 
 // Esc: fecha uma camada por vez, da mais alta para a mais baixa.
-// Leitores (documento/livro) e o painel do cofre tratam o próprio Esc;
-// aqui ficam a pausa e, abaixo dela, o inventário e os objetivos.
-const SELF_CLOSING_LAYERS = ["document-viewer", "book-reader", "safe-panel"];
+// Os leitores tratam o próprio Esc; aqui ficam o cofre, a pausa,
+// o inventário e os objetivos, uma camada por vez.
+const SELF_CLOSING_LAYERS = ["document-viewer", "book-reader"];
 
 document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -137,6 +175,12 @@ document.addEventListener("keydown", (event) => {
     }
 
     if (SELF_CLOSING_LAYERS.some(id => !$(id).classList.contains("hidden"))) return;
+
+    if (!$("safe-panel").classList.contains("hidden")) {
+        event.preventDefault();
+        closeSafePanel();
+        return;
+    }
 
     if (state.isPaused) {
         event.preventDefault();

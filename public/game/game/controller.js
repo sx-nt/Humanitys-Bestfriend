@@ -5,8 +5,8 @@ import { skipBoot } from "./boot.js";
 const BUTTONS = {
     confirm: 1,
     back: 0,
-    inventory: 2,
-    objectives: 3,
+    inventory: 3,
+    objectives: 5,
     blindfold: 4,
     start: 9
 };
@@ -40,13 +40,29 @@ function isControllerHelpOpen() {
     return !$("controller-help").classList.contains("hidden");
 }
 
-function getVisibleControls() {
-    const scope = isControllerHelpOpen() ? $("controller-help") : document;
+function getActiveModal() {
+    return BLOCKING_LAYERS
+        .map(id => $(id))
+        .filter(layer => !layer.classList.contains("hidden"))
+        .sort((first, second) => {
+            const zIndexDifference =
+                (Number.parseInt(getComputedStyle(second).zIndex, 10) || 0) -
+                (Number.parseInt(getComputedStyle(first).zIndex, 10) || 0);
+            if (zIndexDifference) return zIndexDifference;
 
-    return [...scope.querySelectorAll("button:not(:disabled)")].filter(button =>
-        button.getClientRects().length > 0 &&
-        getComputedStyle(button).visibility !== "hidden" &&
-        (!button.matches(".scene-hotspot") || isScenePointingMode())
+            return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1;
+        })[0] ?? null;
+}
+
+function getVisibleControls() {
+    const scope = getActiveModal() ?? document;
+
+    return [...scope.querySelectorAll(
+        "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])"
+    )].filter(control =>
+        control.getClientRects().length > 0 &&
+        getComputedStyle(control).visibility !== "hidden" &&
+        (!control.matches(".scene-hotspot") || isScenePointingMode())
     );
 }
 
@@ -190,12 +206,20 @@ function pollGamepad(now) {
         if (pressButton(gamepad, BUTTONS.back)) {
             document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
         }
-        if (pressButton(gamepad, BUTTONS.inventory)) trigger("inventory-toggle");
-        if (pressButton(gamepad, BUTTONS.objectives)) trigger("objectives-toggle");
-        if (pressButton(gamepad, BUTTONS.blindfold)) trigger("blindfold-button");
+
+        const activeModal = getActiveModal();
+        const inventoryPressed = pressButton(gamepad, BUTTONS.inventory);
+        const objectivesPressed = pressButton(gamepad, BUTTONS.objectives);
+        const blindfoldPressed = pressButton(gamepad, BUTTONS.blindfold);
+        if (!activeModal) {
+            if (inventoryPressed) trigger("inventory-toggle");
+            if (objectivesPressed) trigger("objectives-toggle");
+            if (blindfoldPressed) trigger("blindfold-button");
+        }
         if (pressButton(gamepad, BUTTONS.start)) {
-            if ($("pause-menu").classList.contains("hidden")) trigger("pause-button");
-            else trigger("resume-button");
+            if (!$("start-screen").classList.contains("hidden")) trigger("start-button");
+            else if (!activeModal) trigger("pause-button");
+            else if (activeModal.id === "pause-menu") trigger("resume-button");
         }
         previousFrameAt = now;
     }
@@ -212,7 +236,7 @@ function setConnected(gamepad) {
     cursorWasActive = false;
     $("game").classList.toggle("controller-connected", Boolean(gamepad));
     status.textContent = gamepad
-        ? "CONTROLE CONECTADO · B seleciona ou avança · A volta · X abre inventário · Y abre objetivos · L/L1 alterna venda · START pausa."
+        ? "CONTROLE CONECTADO · A confirma/avança · B fecha painéis · X inventário · RB objetivos · L venda · START inicia/pausa."
         : "CONTROLE NÃO CONECTADO · Use mouse/teclado ou conecte um controle compatível.";
 
     if (gamepad && !animationFrame) animationFrame = requestAnimationFrame(pollGamepad);
@@ -225,6 +249,22 @@ function setConnected(gamepad) {
 }
 
 export function initGamepad() {
+    document.addEventListener("scene-text-action-focused", event => {
+        if (activeGamepadIndex === null) return;
+
+        const gameBounds = $("game").getBoundingClientRect();
+        const buttonBounds = event.detail.button.getBoundingClientRect();
+        cursorX = buttonBounds.left + buttonBounds.width / 2 - gameBounds.left;
+        cursorY = buttonBounds.top + buttonBounds.height / 2 - gameBounds.top;
+        const cursor = $("game-cursor");
+        cursor.style.left = `${cursorX}px`;
+        cursor.style.top = `${cursorY}px`;
+        cursor.dataset.target = "true";
+        cursor.classList.remove("hidden");
+        $("scene").classList.add("controller-active");
+        cursorWasActive = true;
+    });
+
     window.addEventListener("gamepadconnected", event => setConnected(event.gamepad));
     window.addEventListener("gamepaddisconnected", event => {
         if (event.gamepad.index === activeGamepadIndex) setConnected(null);
