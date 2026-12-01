@@ -24,9 +24,9 @@ const HOTSPOT_POSITIONS = {
         "Examinar ferramentas": [27, 72, 14, 24]
     },
     quarto: {
-        "Examinar quadro": [48, 7, 6.5, 14],
+        "Examinar quadro": [44, 6, 10.5, 13],
         "Examinar espelho": [26.5, 7, 13.5, 15],
-        "Examinar armário": [78.5, 25, 14, 15],
+        "Examinar armário": [76, 25, 17, 15.5],
         "Examinar janelas": [77, 10, 17, 15]
     },
     quadroZoom: {
