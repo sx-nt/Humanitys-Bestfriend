@@ -89,7 +89,6 @@ function prioritizeTextAction() {
         const button = $("scene-actions").querySelector(".scene-text-action");
         if (!button) return;
 
-        button.focus({ preventScroll: true });
         document.dispatchEvent(new CustomEvent("scene-text-action-focused", {
             detail: { button }
         }));
@@ -169,7 +168,7 @@ function createActionButton(label, action, position, index) {
     button.addEventListener("click", () => {
         if (isInteractionBlocked()) return;
         action();
-        prioritizeTextAction();
+        if (label === "Coletar chave" && state.keyCollected) prioritizeTextAction();
     });
 
     return button;

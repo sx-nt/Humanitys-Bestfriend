@@ -3,9 +3,9 @@ import { advanceDialogue } from "../ui/dialogue.js";
 import { skipBoot } from "./boot.js";
 
 const BUTTONS = {
-    confirm: 1,
-    back: 0,
-    inventory: 3,
+    confirm: 0,
+    back: 1,
+    inventory: 2,
     objectives: 5,
     blindfold: 4,
     start: 9
@@ -136,7 +136,7 @@ function moveVirtualCursor(gamepad, deltaSeconds) {
 
     const gameBounds = game.getBoundingClientRect();
     const hovered = document.elementFromPoint(gameBounds.left + cursorX, gameBounds.top + cursorY);
-    const target = hovered?.closest(".scene-hotspot");
+    const target = hovered?.closest(".scene-hotspot:not(.scene-text-action)");
     cursor.dataset.target = String(Boolean(target));
 }
 
@@ -259,7 +259,7 @@ export function initGamepad() {
         const cursor = $("game-cursor");
         cursor.style.left = `${cursorX}px`;
         cursor.style.top = `${cursorY}px`;
-        cursor.dataset.target = "true";
+        cursor.dataset.target = "false";
         cursor.classList.remove("hidden");
         $("scene").classList.add("controller-active");
         cursorWasActive = true;

@@ -103,7 +103,7 @@
     z-index: 3;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: flex-end;
     gap: 8px;
     padding: 16px;
@@ -128,7 +128,7 @@
 
 .scene-text-action {
     position: fixed;
-    right: clamp(12px, 3vw, 40px);
+    left: clamp(12px, 3vw, 40px);
     bottom: var(--scene-action-bottom, 16px);
     z-index: 20;
     width: auto;
@@ -145,13 +145,6 @@
     text-align: left;
     text-transform: uppercase;
     pointer-events: auto;
-}
-
-.scene-text-action:hover,
-.scene-text-action:focus-visible {
-    border-color: var(--color-highlight);
-    background: var(--color-hud-bg);
-    color: var(--color-highlight);
 }
 
 .scene-hotspot:focus-visible {
@@ -223,17 +216,6 @@
 }
 
 #top-hud button {
-    padding: 8px 12px;
-    font-size: 11px;
-}
-
-#controller-help-toggle {
-    justify-self: center;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 36px;
     padding: 8px 12px;
     font-size: 11px;
 }
