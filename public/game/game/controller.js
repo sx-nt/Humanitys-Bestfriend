@@ -227,11 +227,11 @@ function pollGamepad(now) {
         const inventoryPressed = pressButton(gamepad, BUTTONS.inventory);
         const objectivesPressed = pressButton(gamepad, BUTTONS.objectives);
         const blindfoldPressed = pressButton(gamepad, BUTTONS.blindfold);
-        if (!activeModal) {
-            if (inventoryPressed) trigger("inventory-toggle");
-            if (objectivesPressed) trigger("objectives-toggle");
-            if (blindfoldPressed) trigger("blindfold-button");
-        }
+        // X e Y abrem e também fecham o próprio painel (e trocam entre eles)
+        const panelOpen = !activeModal || ["inventory", "objectives"].includes(activeModal.id);
+        if (panelOpen && inventoryPressed) trigger("inventory-toggle");
+        if (panelOpen && objectivesPressed) trigger("objectives-toggle");
+        if (!activeModal && blindfoldPressed) trigger("blindfold-button");
         if (pressButton(gamepad, BUTTONS.start)) {
             if (!$("start-screen").classList.contains("hidden")) trigger("start-button");
             else if (!activeModal) trigger("pause-button");

@@ -206,6 +206,13 @@
     pointer-events: auto;
 }
 
+/* Com inventário ou objetivos abertos, a barra fica acima do painel
+   para que clicar de novo no botão feche o painel. */
+#game:has(#inventory:not(.hidden)) #top-hud,
+#game:has(#objectives:not(.hidden)) #top-hud {
+    z-index: 31;
+}
+
 #top-hud button {
     padding: 8px 12px;
     font-size: 11px;

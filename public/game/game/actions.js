@@ -40,7 +40,7 @@ const HOTSPOT_POSITIONS = {
         "Pegar o livro": [37, 13, 30, 76]
     },
     mirror: {
-        "Coletar chave": [20, 10, 60, 80]
+        "Coletar chave": [45, 37, 9.5, 26]
     }
 };
 

@@ -1,6 +1,7 @@
 // INVENTÁRIO
 import { state } from "../core/state.js";
 import { $ } from "../core/utils.js";
+import { closeObjectives } from "./objectives.js";
 
 const ITEM_IMAGES = Object.freeze({
     "livro": "assets/items/book.png",
@@ -99,6 +100,7 @@ export function toggleInventory() {
     const panel = $("inventory");
     const isOpen = !panel.classList.contains("hidden");
 
+    if (!isOpen) closeObjectives();
     panel.classList.toggle("hidden", isOpen);
     $("inventory-toggle").setAttribute("aria-expanded", String(!isOpen));
 }
