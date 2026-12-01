@@ -122,7 +122,8 @@ export function requestSafeHint() {
     state.safeHintRequested = true;
     showDialogue([
         "Seis dígitos batem com algo que já vi nesta casa... mas faltam os dois primeiros.",
-        "O Agente falou do registro do antigo morador. Talvez eu deva voltar aos portões e perguntar sobre ele."
+        "O Agente falou do registro do antigo morador. Talvez eu deva voltar aos portões e perguntar sobre ele.",
+        "Não posso esquecer de colocar a venda antes de sair de casa."
     ], () => {
         setObjective("perguntar-agente", "Pergunte ao Agente sobre o antigo morador");
         refreshSceneUI();

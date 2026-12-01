@@ -30,6 +30,13 @@ function hideScreens(...ids) {
     ids.forEach(id => $(id).classList.add("hidden"));
 }
 
+// Chamado ao fim de startGame (main.js abre o guia de controles)
+let onGameStarted = () => {};
+
+export function setOnGameStarted(callback) {
+    onGameStarted = callback;
+}
+
 // INICIAR JOGO
 export function startGame() {
     interruptGameplay();
@@ -50,6 +57,7 @@ export function startGame() {
 
     playBackgroundMusic();
     loadScene("beach");
+    onGameStarted();
 }
 
 // REINICIAR (volta para a tela de boot)

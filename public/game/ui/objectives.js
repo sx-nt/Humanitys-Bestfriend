@@ -8,6 +8,7 @@
 // O aviso de novo objetivo é discreto: uma linha curta sob a barra superior
 // e um ponto vermelho no botão "Objetivos" até o painel ser aberto.
 import { notify } from "./notifications.js";
+import { closeInventory } from "./inventory.js";
 
 const NOTICE_MS = 2800;
 const EMPTY_TEXT = "Nenhum objetivo no momento";
@@ -111,6 +112,7 @@ function toggleObjectives() {
     const button = byId("objectives-toggle");
     const isOpen = !panel.classList.contains("hidden");
 
+    if (!isOpen) closeInventory();
     panel.classList.toggle("hidden", isOpen);
     button.setAttribute("aria-expanded", String(!isOpen));
     if (!isOpen) {

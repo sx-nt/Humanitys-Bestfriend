@@ -1,6 +1,7 @@
 // INVENTÁRIO
 import { state } from "../core/state.js";
 import { $ } from "../core/utils.js";
+import { closeObjectives } from "./objectives.js";
 
 const ITEM_IMAGES = Object.freeze({
     "livro": "assets/items/book.png",
@@ -20,9 +21,31 @@ export function setOpenableItems(items) {
     updateInventory();
 }
 
+const ITEM_NOTICE_MS = 2800;
+let itemNoticeTimer = null;
+
 export function addItem(item) {
-    if (!state.inventory.includes(item)) state.inventory.push(item);
+    const isNew = !state.inventory.includes(item);
+    if (isNew) state.inventory.push(item);
     updateInventory();
+    if (isNew) showItemNotice(item);
+}
+
+// Aviso discreto de item novo, no mesmo estilo do aviso de objetivo.
+function showItemNotice(item) {
+    const notice = $("item-notice");
+    if (!notice) return;
+
+    notice.textContent = `Item adicionado: ${item.toUpperCase()}`;
+    notice.classList.remove("hidden", "item-notice-show");
+    void notice.offsetWidth;
+    notice.classList.add("item-notice-show");
+
+    clearTimeout(itemNoticeTimer);
+    itemNoticeTimer = setTimeout(() => {
+        notice.classList.add("hidden");
+        notice.classList.remove("item-notice-show");
+    }, ITEM_NOTICE_MS);
 }
 
 export function hasItem(item) {
@@ -77,6 +100,7 @@ export function toggleInventory() {
     const panel = $("inventory");
     const isOpen = !panel.classList.contains("hidden");
 
+    if (!isOpen) closeObjectives();
     panel.classList.toggle("hidden", isOpen);
     $("inventory-toggle").setAttribute("aria-expanded", String(!isOpen));
 }

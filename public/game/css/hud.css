@@ -12,12 +12,116 @@
     pointer-events: auto;
 }
 
+#game button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 6px rgb(0 0 0 / 70%);
+}
+
+#controller-help {
+    position: absolute;
+    inset: 0;
+    z-index: 55;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--color-backdrop);
+    color: var(--color-panel-text);
+    pointer-events: auto;
+}
+
+#controller-help .controller-help-card {
+    width: min(620px, 92vw);
+    max-height: min(720px, 88vh);
+    overflow: auto;
+    padding: 30px;
+}
+
+.controller-help-kicker {
+    margin-bottom: 8px;
+    color: var(--color-accent);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+}
+
+#controller-help-title {
+    margin-bottom: 20px;
+    color: var(--color-text-bright);
+    font-size: 18px;
+}
+
+#controller-help .overlay-close {
+    top: 8px;
+    right: 10px;
+}
+
+.controller-help-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.controller-help-grid section {
+    padding: 14px;
+    background: var(--color-slot-bg);
+    border: 1px solid var(--color-panel-frame);
+}
+
+.controller-help-grid h3 {
+    margin-bottom: 10px;
+    color: var(--color-accent);
+    font-size: 10px;
+}
+
+.controller-help-grid p {
+    margin-top: 7px;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.controller-help-grid strong {
+    color: var(--color-text-bright);
+}
+
+#controller-status {
+    margin-top: 16px;
+    color: var(--color-highlight);
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+
 /* Ações bloqueadas enquanto um cenário carrega */
 #game.scene-loading #interface button {
     pointer-events: none;
 }
 
+/* Áreas clicáveis invisíveis sobre os objetos do cenário */
 #scene-actions {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.scene-hotspot {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    opacity: 0;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.scene-hotspot:hover {
+    background: transparent;
+}
+
+/* Ações de texto na parte inferior (mesmo formato de antes do controle) */
+#scene-text-actions {
     position: absolute;
     bottom: 25px;
     left: 25px;
@@ -29,7 +133,47 @@
     transition: opacity 0.2s ease;
 }
 
+/* Cursor do controle sobre uma ação de texto */
+.scene-text-action.cursor-hover {
+    background: var(--color-button-hover);
+}
+
+.scene-hotspot:focus-visible {
+    border: 1px dashed var(--color-highlight);
+    background: rgb(211 179 122 / 10%);
+    outline: 2px solid var(--color-highlight);
+    outline-offset: 2px;
+}
+
+.game-cursor {
+    position: absolute;
+    z-index: 30;
+    width: 24px;
+    height: 32px;
+    pointer-events: none;
+    background: var(--color-highlight-text);
+    clip-path: polygon(0 0, 0 100%, 29% 75%, 48% 100%, 62% 93%, 43% 68%, 76% 67%);
+    filter: drop-shadow(2px 2px 0 var(--color-black));
+    transform: translate(-3px, -3px);
+}
+
+.game-cursor[data-target="true"] {
+    background: var(--color-brand-hover);
+    filter: drop-shadow(0 0 5px var(--color-brand-hover)) drop-shadow(2px 2px 0 var(--color-black));
+}
+
+#game.controller-connected,
+#game.controller-connected * {
+    cursor: none !important;
+}
+
+#scene.controller-active,
+#scene.controller-active .scene-hotspot {
+    cursor: none;
+}
+
 #blindfold-button {
+
     position: absolute;
     top: 68px;
     left: 24px;
@@ -62,9 +206,21 @@
     pointer-events: auto;
 }
 
+/* Com inventário ou objetivos abertos, a barra fica acima do painel
+   para que clicar de novo no botão feche o painel. */
+#game:has(#inventory:not(.hidden)) #top-hud,
+#game:has(#objectives:not(.hidden)) #top-hud {
+    z-index: 31;
+}
+
 #top-hud button {
     padding: 8px 12px;
     font-size: 11px;
+}
+
+#controller-help-toggle[aria-expanded="true"] {
+    color: var(--color-highlight);
+    border-color: var(--color-highlight);
 }
 
 #battery-meter {
@@ -156,6 +312,15 @@
         font-size: 9px;
     }
 
+    #controller-help .controller-help-card {
+        padding: 26px 16px 18px;
+    }
+
+    .controller-help-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
     .battery-track {
         width: 58px;
     }
@@ -170,4 +335,5 @@
         padding: 6px 9px;
         font-size: 10px;
     }
+
 }

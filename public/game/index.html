@@ -54,14 +54,16 @@
                 </div>
             </div>
         </div>
-        <p id="boot-skip-hint" class="skip-hint">PRESSIONE ESPAÇO PARA PULAR</p>
+        <p id="boot-skip-hint" class="skip-hint">PRESSIONE ESPAÇO OU A PARA PULAR</p>
     </section>
 
     <!-- CENÁRIO -->
     <div id="scene" class="hidden">
         <img id="background" src="" alt="Cenário">
         <img id="mirror-key-overlay" class="hidden" src="assets/items/chave.png" alt="Chave sobre o espelho">
+        <div id="scene-actions" role="group" aria-label="Pontos de interação do cenário"></div>
     </div>
+    <div id="game-cursor" class="game-cursor hidden" aria-hidden="true"></div>
 
     <div id="top-hud" class="hidden" aria-label="Controles do jogo">
         <button id="inventory-toggle" type="button" aria-expanded="false">Inventário</button>
@@ -88,6 +90,7 @@
             <button id="save-button" type="button">Salvar jogo</button>
             <p id="save-feedback" role="status" aria-live="polite"></p>
             <button id="notifications-toggle" type="button" aria-pressed="false">Notificações: desativadas</button>
+            <button id="controller-help-toggle" type="button" aria-controls="controller-help" aria-expanded="false">Controles</button>
             <button id="resume-button" type="button">Continuar</button>
             <button id="pause-restart-button" type="button">Reiniciar</button>
         </div>
@@ -106,10 +109,11 @@
     </aside>
 
     <p id="objective-notice" class="hidden" role="status" aria-live="polite">Objetivo atualizado</p>
+    <p id="item-notice" class="hidden" role="status" aria-live="polite"></p>
 
     <div id="interface" class="hidden">
         <button id="blindfold-button" class="hidden" type="button">Colocar venda</button>
-        <div id="scene-actions"></div>
+        <div id="scene-text-actions" role="group" aria-label="Ações do cenário"></div>
     </div>
 
     <section id="safe-panel" class="hidden" aria-label="Cofre">
@@ -198,10 +202,12 @@
 
     <section id="dialogue" class="hidden">
     <p id="dialogue-speaker" class="hidden"></p>
-    <p id="dialogue-skip-hint" class="skip-hint">PRESSIONE ESPAÇO PARA PULAR</p>
+    <p id="dialogue-advance-hint" class="skip-hint">PRESSIONE ESPAÇO OU A PARA AVANÇAR</p>
     <p id="dialogue-text"></p>
     <div id="dialogue-choices"></div>
-    <button id="dialogue-next" type="button">Continuar</button>
+    <div id="dialogue-actions">
+        <button id="dialogue-next" type="button" class="hidden">Avançar</button>
+    </div>
     </section>
 
     <section id="game-over" class="screen hidden">
@@ -209,6 +215,33 @@
         <p>MEE teve sua verdadeira identidade revelada.</p>
         <button id="restart-button" type="button">RESTART</button>
     </section>
+
+
+    <aside id="controller-help" class="hidden" role="dialog" aria-modal="true" aria-labelledby="controller-help-title">
+        <div class="overlay-card controller-help-card">
+            <button id="controller-help-close" class="overlay-close" type="button" aria-label="Fechar controles">×</button>
+            <p class="controller-help-kicker">GUIA RÁPIDO</p>
+            <h2 id="controller-help-title">CONTROLES</h2>
+            <div class="controller-help-grid">
+                <section aria-labelledby="keyboard-controls-title">
+                    <h3 id="keyboard-controls-title">TECLADO E MOUSE</h3>
+                    <p>Use o mouse para apontar e clicar nos objetos.</p>
+                    <p><strong>ESPAÇO</strong> completa ou avança diálogos.</p>
+                    <p><strong>ESC</strong> volta ao quarto ou fecha o painel aberto.</p>
+                </section>
+                <section aria-labelledby="gamepad-controls-title">
+                    <h3 id="gamepad-controls-title">CONTROLE</h3>
+                    <p><strong>DIRECIONAL</strong> move o cursor.</p>
+                    <p><strong>A</strong> confirma, pula a digitação e avança textos.</p>
+                    <p><strong>B</strong> volta ao quarto, fecha painéis e sai da pausa.</p>
+                    <p><strong>X</strong> inventário; <strong>Y</strong> objetivos.</p>
+                    <p><strong>L</strong> coloca ou retira a venda.</p>
+                    <p><strong>START</strong> inicia o jogo ou pausa.</p>
+                </section>
+            </div>
+            <p id="controller-status" role="status" aria-live="polite">Controle não conectado.</p>
+        </div>
+    </aside>
 
     <div id="crt-overlay"></div>
     <div id="crt-transition"></div>

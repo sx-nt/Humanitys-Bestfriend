@@ -58,6 +58,7 @@ export function togglePause() {
 
     applyPause(!state.isPaused);
     $("save-feedback").textContent = "";
+    $(state.isPaused ? "save-button" : "pause-button").focus();
 
     if (state.isPaused) {
         pauseBackgroundMusic();

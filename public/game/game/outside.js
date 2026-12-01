@@ -118,6 +118,17 @@ function askAgentAboutResident() {
 }
 
 export function returnToGates() {
+    // Depois da dica do cofre o jogador quer falar com o Agente:
+    // lembra de colocar a venda em vez de deixá-lo sair e morrer.
+    if (state.safeHintRequested && !state.safeOpen && !state.blindfoldOn) {
+        showDialogue(
+            ["Preciso colocar a venda antes de sair de casa para falar com o Agente."],
+            refreshSceneUI,
+            "MEE SYSTEM"
+        );
+        return;
+    }
+
     leaveHouse("gates", () => {
         if (state.safeHintRequested && !state.safeOpen) {
             swapBackground(GATES_OFFICER_IMAGE, askAgentAboutResident);
@@ -146,10 +157,14 @@ export function examineTools() {
     if (state.toolsExamined) return;
 
     state.toolsExamined = true;
+    state.hasHammer = true;
+    state.hasNails = true;
+    addItem("martelo");
     showDialogue([
-        "Há um martelo e alguns pregos entre as ferramentas."
+        "Há um martelo e alguns pregos entre as ferramentas. Adicionei o martelo ao inventário."
     ], refreshSceneUI, "MEE SYSTEM");
 }
+
 
 export function collectTools() {
     if (!state.toolsExamined || (state.hasHammer && state.hasNails)) return;
