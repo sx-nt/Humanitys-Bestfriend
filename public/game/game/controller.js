@@ -2,13 +2,13 @@ import { $ } from "../core/utils.js";
 import { advanceDialogue } from "../ui/dialogue.js";
 import { skipBoot } from "./boot.js";
 
-// Layout "standard" da Gamepad API para o controle SNES:
-// 0 = A, 1 = B, 2 = X, 3 = Y, 4 = L, 9 = START.
+// Índices que o controle SNES usado no jogo envia (testado no aparelho):
+// 0 = X, 1 = A, 2 = B, 3 = Y, 4 = L, 9 = START.
 const BUTTONS = {
-    confirm: 0,
-    back: 1,
-    inventory: 2,
-    objectives: 3,
+    confirm: 1,     // A
+    back: 2,        // B
+    inventory: 0,   // X
+    objectives: 3,  // Y
     blindfold: 4,
     start: 9
 };
