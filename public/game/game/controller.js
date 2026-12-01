@@ -4,9 +4,9 @@ import { skipBoot } from "./boot.js";
 
 const BUTTONS = {
     confirm: 0,
-    back: 1,
-    inventory: 2,
-    objectives: 5,
+    back: 2,
+    inventory: 3,
+    objectives: 1,
     blindfold: 4,
     start: 9
 };
@@ -236,7 +236,7 @@ function setConnected(gamepad) {
     cursorWasActive = false;
     $("game").classList.toggle("controller-connected", Boolean(gamepad));
     status.textContent = gamepad
-        ? "CONTROLE CONECTADO · A confirma/avança · B fecha painéis · X inventário · RB objetivos · L venda · START inicia/pausa."
+        ? "CONTROLE CONECTADO · A confirma/avança · B fecha painéis · X inventário · Y objetivos · L venda · START inicia/pausa."
         : "CONTROLE NÃO CONECTADO · Use mouse/teclado ou conecte um controle compatível.";
 
     if (gamepad && !animationFrame) animationFrame = requestAnimationFrame(pollGamepad);
